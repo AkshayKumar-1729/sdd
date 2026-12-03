@@ -65,13 +65,21 @@
   .tm { display: grid; gap: 18px; grid-template-columns: 1fr; align-items: start; }
   @media (min-width: 760px) { .tm { grid-template-columns: 260px 1fr; } }
   .phone { width: 240px; margin: 0 auto; border: 10px solid #1c1b18; border-radius: 34px; background: #fff; color: #1c1b18;
-           min-height: 420px; padding: 18px 14px 14px; position: relative; box-shadow: 0 12px 30px rgba(0,0,0,.18); transition: transform .25s; }
+           min-height: 420px; padding: 18px 14px 34px; position: relative; box-shadow: 0 12px 30px rgba(0,0,0,.18); transition: transform .25s; }
   .phone.flash { transform: scale(0.97); }
   .phone .notch { width: 70px; height: 8px; border-radius: 6px; background: #1c1b18; margin: -8px auto 12px; }
   .phone h4 { margin: 0 0 10px; font-size: 1.05rem; }
   .phone .row { display: flex; justify-content: space-between; align-items: center; border: 1px solid #e3dfd5; border-radius: 10px;
                 padding: 8px 10px; margin: 6px 0; font-size: 0.92rem; }
   .phone .plus { background: #0f6b5c; color: #fff; border-radius: 8px; padding: 2px 9px; font-weight: 700; font-size: .85rem; }
+  .phone .row small { color: #5d5a52; font-size: .78rem; }
+  .phone .pct { font-weight: 800; border-radius: 8px; padding: 2px 8px; }
+  .phone .pct.ok { background: #e3f3ea; color: #1e7a45; }
+  .phone .pct.low { background: #fbe4dc; color: #b4441a; }
+  .phone .pct.nan { background: #eee; color: #8a867c; }
+  .phone .mark { display: flex; gap: 6px; margin: -2px 0 6px; }
+  .phone .plus.skip { background: #b4441a; }
+  .phone .next small { font-weight: 600; color: #b4441a; }
   .phone .next { background: #fff4d6; border-radius: 10px; padding: 8px 10px; font-weight: 700; margin-top: 10px; font-size: 0.92rem; }
   .phone .soon { text-align: center; margin-top: 120px; font-weight: 800; font-size: 1.2rem; color: #8a867c; }
   .phone .broken { margin-top: 60px; text-align: center; color: #b4441a; font-weight: 800; }
@@ -174,14 +182,14 @@
           <circle cx="410" cy="70" r="16" fill="var(--accent)"/><text x="410" y="75" text-anchor="middle" font-weight="800" style="fill:var(--accent-ink)">3</text>
           <text x="410" y="115" text-anchor="middle" font-weight="700">Part 1: main view</text><text x="410" y="134" text-anchor="middle" style="fill:var(--muted)" font-size="12">13:35</text>
           <circle cx="580" cy="70" r="16" fill="var(--accent)"/><text x="580" y="75" text-anchor="middle" font-weight="800" style="fill:var(--accent-ink)">4</text>
-          <text x="580" y="115" text-anchor="middle" font-weight="700">Part 2: add a chai</text><text x="580" y="134" text-anchor="middle" style="fill:var(--muted)" font-size="12">13:48</text>
+          <text x="580" y="115" text-anchor="middle" font-weight="700">Part 2: mark a class</text><text x="580" y="134" text-anchor="middle" style="fill:var(--muted)" font-size="12">13:48</text>
           <circle cx="710" cy="70" r="20" fill="var(--gold)" class="pulse"/>
           <text x="710" y="30" text-anchor="middle" font-weight="800">you are here</text>
         </g>
       </svg></div><p class="swipe">Swipe sideways to see the whole picture.</p>
     </div>
     <p class="big">Commit = save point + a short note about what changed.</p>
-    <p class="muted">Good notes: "Part 2: add a chai", "Fix #4: total shows 0". Bad notes: "update", "asdf", "final".</p>
+    <p class="muted">Good notes: "Part 2: mark a class", "Fix #4: total shows 0". Bad notes: "update", "asdf", "final".</p>
   </section>
 
   <!-- 3. Time machine -->
@@ -365,31 +373,38 @@
   showLabel();
 
   // ----- Time machine -----
-  var people = [['Arun', 3], ['Priya', 2], ['Kavin', 1]];
-  function list(plus, counts) {
-    return counts.map(function (p) {
-      return '<div class="row"><span>' + p[0] + '</span><span>' + p[1] + ' chai' + (plus ? ' <span class="plus">+1</span>' : '') + '</span></div>';
-    }).join('');
+  // Leave Planner: forecast attendance to plan leave. Hours attended / hours taught.
+  function pct(a, t) { return Math.round(100 * a / t); }
+  function row(name, a, t, btns, broken) {
+    var p = broken ? 'NaN' : pct(a, t), low = !broken && p < 75;
+    return '<div class="row"><span><b>' + name + '</b><br><small>' + a + ' of ' + t + ' hours</small></span>' +
+      '<span class="pct ' + (broken ? 'nan' : (low ? 'low' : 'ok')) + '">' + p + '%</span></div>' +
+      (btns ? '<div class="mark"><span class="plus">Attended</span><span class="plus skip">Skipped</span></div>' : '');
+  }
+  function subjects(lab, btns, broken) {
+    return '<h4>My attendance</h4>' + row('Python Lab', lab[0], lab[1], btns, broken) +
+      row('Maths', 9, 10, false, broken) + row('Physics', 11, 12, false, broken);
   }
   var BASE = [
     { note: 'Start: Coming soon page', who: 'Arun', time: '9:45', part: 'Not started',
-      screen: function () { return '<div class="soon">Coming soon:<br>chai tracker</div>'; },
+      screen: function () { return '<div class="soon">Coming soon:<br>Leave Planner</div>'; },
       say: 'Save point 1. The empty starter. Even this is kept forever.' },
-    { note: 'Part 1: show friends with sample data', who: 'Arun', time: '13:35', part: 'Part 1',
-      screen: function () { return '<h4>Who bought chai?</h4>' + list(false, people); },
-      say: 'Part 1. The app shows the friends and their numbers.' },
-    { note: 'Part 2: tap +1 to add a chai', who: 'Priya', time: '13:48', part: 'Part 2',
-      screen: function () { return '<h4>Who bought chai?</h4>' + list(true, [['Arun', 3], ['Priya', 3], ['Kavin', 1]]); },
-      say: 'Part 2. Priya tapped +1. Now the app can change the numbers.' },
-    { note: 'Part 3: show who buys next', who: 'Kavin', time: '14:05', part: 'Part 3',
-      screen: function () { return '<h4>Who bought chai?</h4>' + list(true, [['Arun', 3], ['Priya', 3], ['Kavin', 1]]) + '<div class="next">Next: Kavin buys</div>'; },
-      say: 'Part 3. The app works. This is a good save point to remember.' },
+    { note: 'Part 1: show subjects with sample data', who: 'Arun', time: '13:35', part: 'Part 1',
+      screen: function () { return subjects([14, 20], false); },
+      say: 'Part 1. Python Lab: 14 of 20 hours attended. That is 70%, below 75%, so it shows in red.' },
+    { note: 'Part 2: mark a class attended or skipped', who: 'Priya', time: '13:48', part: 'Part 2',
+      screen: function () { return subjects([17, 23], true); },
+      say: 'Part 2. Priya attended today\'s 3-hour lab. Now 17 of 23 hours. 74%. Still red.' },
+    { note: 'Part 3: forecast before taking leave', who: 'Kavin', time: '14:05', part: 'Part 3',
+      screen: function () { return subjects([17, 23], true) +
+        '<div class="next">If I skip the next 3h: <span class="pct low">65%</span><br>If I attend: <span class="pct ok">77%</span><br><small>Do not take leave for Python Lab.</small></div>'; },
+      say: 'Part 3. The app answers the real question: can I take leave? Skip and you fall to 65%. Attend and you reach 77%.' },
     { note: 'Part 4: new look', who: 'Divya', time: '14:20', part: 'Part 4', bad: true,
-      screen: function () { return '<div class="broken">The list is gone!<small>TypeError: people is undefined</small></div>'; },
-      say: 'Part 4 broke the app. Panic? No. You have a time machine.' }
+      screen: function () { return subjects([17, 23], false, true) + '<div class="broken" style="margin-top:14px">Every subject says NaN%!</div>'; },
+      say: 'Part 4 broke the maths. Every subject says NaN%. Panic? No. You have a time machine.' }
   ];
-  var RESCUE = { note: 'Go back to Part 3 (Part 4 broke the list)', who: 'Divya', time: '14:24', part: 'Part 3',
-    screen: BASE[3].screen, say: 'A new save point copies Part 3. The app works again. Part 4 is still in the history, so you can learn from it.' };
+  var RESCUE = { note: 'Go back to Part 3 (Part 4 broke the percentages)', who: 'Divya', time: '14:24', part: 'Part 3',
+    screen: BASE[3].screen, say: 'A new save point copies Part 3. The forecast works again. Part 4 is still in the history, so you can learn from it.' };
   var commits, now;
   var slider = document.getElementById('slider'), ol = document.getElementById('commits'),
       screen = document.getElementById('screen'), pfoot = document.getElementById('pfoot'),
