@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10 minutes to an app. Then what?</title>
+<script>
+  try { var t = localStorage.getItem('hub-theme'); if (t === 'dark' || t === 'light') document.documentElement.classList.add(t); } catch (e) {}
+</script>
+<style>
+  :root {
+    --bg: #f7f5f0; --card: #ffffff; --ink: #1c1b18; --muted: #5d5a52; --line: #e3dfd5;
+    --accent: #0f6b5c; --accent-ink: #ffffff; --soft: #e5f1ee; --warn: #b4441a; --warn-soft: #fbeee6;
+    --gold: #b88a12; --gold-soft: #fff4d6; --radius: 16px;
+  }
+  :root.dark { --bg: #151513; --card: #1f1f1c; --ink: #f0eee8; --muted: #b0ada4; --line: #34332f;
+    --accent: #4fc2ac; --accent-ink: #0c1f1b; --soft: #1d302c; --warn: #f08a62; --warn-soft: #3a261d;
+    --gold: #f2c94c; --gold-soft: #3a321a; color-scheme: dark; }
+  @media (prefers-color-scheme: dark) {
+    :root:not(.light) { --bg: #151513; --card: #1f1f1c; --ink: #f0eee8; --muted: #b0ada4; --line: #34332f;
+      --accent: #4fc2ac; --accent-ink: #0c1f1b; --soft: #1d302c; --warn: #f08a62; --warn-soft: #3a261d;
+      --gold: #f2c94c; --gold-soft: #3a321a; color-scheme: dark; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif; }
+  a { color: var(--accent); }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 0 18px 70px; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; padding-top: 14px; gap: 10px; flex-wrap: wrap; }
+  .btn { font: inherit; font-size: 0.92rem; font-weight: 600; cursor: pointer; color: var(--ink); background: var(--card);
+         border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; min-height: 40px; text-decoration: none; display: inline-flex; align-items: center; }
+  .btn.main { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  header { padding: 30px 0 6px; }
+  header h1 { font-size: 2.2rem; line-height: 1.15; margin: 0 0 8px; }
+  header p { margin: 0; color: var(--muted); font-size: 1.1rem; }
+  section { margin-top: 56px; }
+  .num { display: inline-flex; width: 38px; height: 38px; border-radius: 50%; background: var(--warn); color: #fff;
+         align-items: center; justify-content: center; font-weight: 800; margin-right: 10px; flex: none; }
+  .num.ok { background: var(--accent); color: var(--accent-ink); }
+  h2 { display: flex; align-items: center; font-size: 1.55rem; margin: 0 0 12px; line-height: 1.2; }
+  .big { font-size: 1.35rem; font-weight: 800; border-left: 5px solid var(--warn); padding: 6px 0 6px 16px; margin: 18px 0; }
+  .big.ok { border-color: var(--accent); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin: 14px 0; }
+  .muted { color: var(--muted); }
+  .two { display: grid; gap: 14px; grid-template-columns: 1fr; }
+  @media (min-width: 720px) { .two { grid-template-columns: 1fr 1fr; } }
+  .label { font-weight: 800; font-size: 0.85rem; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 8px; }
+  .label.bad { color: var(--warn); } .label.good { color: var(--accent); }
+  .say { min-height: 2.4em; font-weight: 600; }
+
+  /* Idea card and the 10-minute flow */
+  .flow { display: grid; gap: 14px; grid-template-columns: 1fr; align-items: center; }
+  @media (min-width: 760px) { .flow { grid-template-columns: 1fr 110px 260px; } }
+  .idea { background: var(--gold-soft); border: 2px dashed var(--gold); border-radius: 14px; padding: 14px 16px; font-size: .95rem; }
+  .idea h3 { margin: 0 0 6px; font-size: 1.05rem; }
+  .idea p { margin: 4px 0; } .idea ol { margin: 4px 0 0 0; padding-left: 22px; }
+  .arrow { text-align: center; font-weight: 800; color: var(--accent); font-size: 1.05rem; }
+  .arrow .a { font-size: 2.4rem; line-height: 1; display: block; }
+  @media (max-width: 759px) { .arrow .a { transform: rotate(90deg); } }
+
+  /* Phone mock (always light, like a real phone app) */
+  .phone { width: 240px; margin: 0 auto; border: 10px solid #1c1b18; border-radius: 34px; background: #fff; color: #1c1b18;
+           min-height: 400px; padding: 16px 14px 14px; box-shadow: 0 12px 30px rgba(0,0,0,.18); overflow: hidden; font-size: .88rem; }
+  .phone .notch { width: 70px; height: 8px; border-radius: 6px; background: #1c1b18; margin: -6px auto 12px; }
+  .phone .bar { color: #fff; border-radius: 12px; padding: 10px 12px; font-weight: 800; margin-bottom: 10px; }
+  .phone .tile { border: 1px solid #e3dfd5; border-radius: 10px; padding: 8px 10px; margin: 6px 0; }
+  .phone .tabs { display: flex; justify-content: space-around; border-top: 1px solid #e3dfd5; padding-top: 8px; margin-top: 10px; font-size: .75rem; color: #8a867c; }
+  .phone .ring { width: 110px; height: 110px; border-radius: 50%; margin: 6px auto 10px; display: grid; place-items: center; }
+  .phone .ring span { width: 80px; height: 80px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-weight: 800; font-size: 1.3rem; }
+  .phone .gbtn { border: 1px solid #c9c5bb; border-radius: 999px; padding: 10px; text-align: center; font-weight: 700; margin-top: 10px; }
+  .phone .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 8px 0; }
+  .phone .cal i { height: 22px; border-radius: 5px; background: #e5f1ee; }
+  .phone .cal i.x { background: #fbe4dc; }
+  .phone .blank { min-height: 360px; display: grid; place-items: center; color: #b8b4aa; font-size: .8rem; }
+
+  /* Built vs asked */
+  .vs { display: grid; gap: 18px; grid-template-columns: 1fr; align-items: start; }
+  @media (min-width: 760px) { .vs { grid-template-columns: 260px 1fr; } }
+  .built { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+  .built li { border-radius: 10px; padding: 8px 12px 8px 40px; position: relative; }
+  .built li::before { position: absolute; left: 12px; top: 8px; font-weight: 800; }
+  .built li.extra { background: var(--warn-soft); } .built li.extra::before { content: "+"; color: var(--warn); }
+  .built li.ok { background: var(--soft); } .built li.ok::before { content: "\2713"; color: var(--accent); }
+  .built li.miss { border: 2px dashed var(--line); color: var(--muted); } .built li.miss::before { content: "?"; color: var(--muted); }
+  .built small { display: block; color: var(--muted); }
+  .key { display: flex; flex-wrap: wrap; gap: 14px; font-size: .85rem; color: var(--muted); margin-top: 10px; }
+
+  /* Terminal and folder */
+  .term { background: #1c1b18; color: #e8e6df; border-radius: 12px; padding: 12px 14px; font: 0.82rem/1.6 ui-monospace, Consolas, monospace; overflow-x: auto; }
+  .term .g { color: #6fd3b8; } .term .r { color: #f08a62; }
+  .tree { font: 0.85rem/1.7 ui-monospace, Consolas, monospace; background: var(--warn-soft); border-radius: 12px; padding: 10px 14px; margin-top: 10px; overflow-x: auto; }
+  .site { border: 2px solid var(--line); border-radius: 12px; background: #fff; min-height: 170px; display: grid; place-items: center; color: #b8b4aa; position: relative; }
+  .site .url { position: absolute; top: 0; left: 0; right: 0; background: #eeece6; color: #5d5a52; font: .75rem ui-monospace, Consolas, monospace; padding: 6px 10px; border-radius: 10px 10px 0 0; }
+
+  /* Chats */
+  .chat { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--card); }
+  .chat .head { padding: 8px 12px; font-weight: 800; background: var(--soft); }
+  .chat .body { padding: 10px 12px; display: grid; gap: 6px; min-height: 230px; align-content: start; }
+  .msg { border-radius: 12px; padding: 6px 10px; font-size: .88rem; max-width: 90%; }
+  .msg.me { background: var(--accent); color: var(--accent-ink); justify-self: end; }
+  .msg.ai { background: var(--bg); border: 1px solid var(--line); }
+  .msg.hi { justify-self: center; margin-top: 70px; font-size: 1.05rem; background: none; border: none; color: var(--muted); }
+
+  /* Checks */
+  .check { border-radius: 12px; padding: 10px 14px; font-size: .95rem; }
+  .check.bad { background: var(--warn-soft); } .check.good { background: var(--soft); }
+  .check b { display: inline-block; min-width: 52px; }
+
+  /* Credits */
+  .tries { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  .tries li { display: grid; grid-template-columns: 1fr 120px; gap: 10px; align-items: center; }
+  .meter { height: 12px; background: var(--line); border-radius: 6px; overflow: hidden; }
+  .meter i { display: block; height: 100%; background: var(--gold); }
+  .tries .q { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; font-size: .9rem; }
+
+  /* Bubbles */
+  .stage { display: grid; gap: 12px; grid-template-columns: 1fr; }
+  @media (min-width: 720px) { .stage { grid-template-columns: 1fr 1fr; } }
+  .bubble { background: var(--card); border: 2px solid var(--ink); border-radius: 18px; padding: 14px 16px; font-weight: 700; position: relative; }
+  .bubble.quiet { border-style: dashed; color: var(--muted); font-weight: 600; }
+
+  /* Bridge table and SDD loop */
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  td:first-child { color: var(--warn); font-weight: 700; }
+  td:last-child { color: var(--accent); font-weight: 700; }
+  .steps { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 10px 28px; }
+  .steps li { background: var(--card); border: 2px solid var(--accent); border-radius: 14px; padding: 8px 12px; position: relative; font-weight: 700; }
+  .steps li small { display: block; color: var(--muted); font-weight: 500; }
+  .steps li:not(:last-child)::after { content: "\2192"; position: absolute; right: -22px; top: 50%; transform: translateY(-50%); color: var(--accent); font-weight: 800; }
+  .steps li.loop { background: var(--soft); }
+  .who { display: grid; gap: 10px; grid-template-columns: 1fr; margin-top: 14px; }
+  @media (min-width: 720px) { .who { grid-template-columns: repeat(3, 1fr); } }
+  .who div { background: var(--soft); border-radius: 12px; padding: 12px 14px; }
+  .who b { display: block; font-size: 1.05rem; }
+  .final { text-align: center; font-size: 1.4rem; font-weight: 800; margin: 30px 0 16px; line-height: 1.35; }
+  .final span { color: var(--accent); }
+  .center { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="btn" href="../">Back to the hub</a>
+    <button class="btn" id="themeBtn" type="button">Dark mode</button>
+  </div>
+
+  <header>
+    <h1>10 minutes to an app. Then what?</h1>
+    <p>A true story from a build day. It shows why we write the spec first.</p>
+  </header>
+
+  <!-- 0. The fair opener -->
+  <section>
+    <div class="flow">
+      <div class="idea">
+        <h3>Idea Card: Leave Planner</h3>
+        <p><b>Person:</b> a first-year student, like me.</p>
+        <p><b>Pain:</b> I do not know if one more leave takes me below 75%.</p>
+        <p><b>Paper:</b> For each subject I write hours taught and hours attended. Then I divide.</p>
+        <p><b>Power:</b></p>
+        <ol>
+          <li>Show my percentage for each subject.</li>
+          <li>Mark a class attended or skipped.</li>
+          <li>Forecast: if I skip the next class, what is my percentage?</li>
+        </ol>
+      </div>
+      <div class="arrow"><span class="a">&#10140;</span>paste<br>10 minutes</div>
+      <div class="phone" aria-label="A polished app made by the agent">
+        <div class="notch"></div>
+        <div class="bar" style="background:linear-gradient(135deg,#6a4bd8,#c0399b)">LeavePro AI</div>
+        <div class="ring" style="background:conic-gradient(#6a4bd8 0 81%, #eee 81% 100%)"><span>81%</span></div>
+        <div class="tile"><b>Smart AI tips</b><br><small>You can skip 2 more classes this week!</small></div>
+        <div class="tile"><b>Weekly chart</b><br><small>&#9601;&#9603;&#9605;&#9602;&#9606;&#9604;&#9607;</small></div>
+        <div class="tabs"><span>Home</span><span>Insights</span><span>AI</span><span>Settings</span></div>
+      </div>
+    </div>
+    <p class="big ok">This really happened, and it is impressive. Now ask one question: who decided what this app does?</p>
+  </section>
+
+  <!-- 1. Tech stack -->
+  <section>
+    <h2><span class="num">1</span>A tech stack nobody chose</h2>
+    <p>The agent picked React and a build tool. Nobody on the team asked for them. Nobody on the team knows them yet.</p>
+    <div class="two">
+      <div class="card">
+        <div class="label good">On the laptop</div>
+        <div class="term">&gt; npm run dev<br><span class="g">VITE ready in 412 ms</span><br>Local: http://localhost:5173/<br><span class="g">The app works.</span></div>
+        <div class="tree">leave-planner/<br>&nbsp;node_modules/ &nbsp;<b>(thousands of files)</b><br>&nbsp;src/App.jsx<br>&nbsp;package.json<br>&nbsp;vite.config.js<br>&nbsp;tailwind.config.js</div>
+      </div>
+      <div class="card">
+        <div class="label bad">On the live site, after the push</div>
+        <div class="site"><div class="url">team.github.io/leave-planner/</div>(a blank white page)</div>
+        <p class="muted">The browser cannot run these files directly. They need a build step and extra setup first. Nobody on the team knows how to do that.</p>
+      </div>
+    </div>
+    <p class="big">The agent picked the tools. You cannot fix what you did not choose.</p>
+    <p class="muted">React is a good tool. The problem is not React. The problem is that the choice was made for you, without a reason you can say.</p>
+  </section>
+
+  <!-- 2. Idea follows the app -->
+  <section>
+    <h2><span class="num">2</span>Now the idea follows the app</h2>
+    <p>The team only learns what the app does by clicking through it. Then they start to say: "Oh, it has charts too. Nice." The app is now deciding the idea.</p>
+    <div class="card">
+      <div class="vs">
+        <div class="phone" id="vPhone"></div>
+        <div>
+          <div class="label">What the agent built: version <span id="vNum">1</span></div>
+          <ul class="built" id="vList"></ul>
+          <div class="key"><span>+ never asked for</span><span>&#10003; on the card</span><span>? on the card, but missing</span></div>
+          <p><button class="btn main" id="again" type="button">Paste the same card again</button></p>
+          <p class="say" id="vSay"></p>
+        </div>
+      </div>
+    </div>
+    <p class="big">Same card, a different app every time. Which one is your idea?</p>
+    <p class="muted">The card had 3 features. The agent filled every gap with its own guess. An agent filling gaps with its own guesses is vibe coding.</p>
+  </section>
+
+  <!-- 3. Chat on one laptop -->
+  <section>
+    <h2><span class="num">3</span>The chat lives on one laptop</h2>
+    <p>Four people, one laptop. Everyone else watches. At the handoff, laptop 2 opens a new chat.</p>
+    <div class="two">
+      <div class="chat">
+        <div class="head">Laptop 1: chat from the morning</div>
+        <div class="body">
+          <div class="msg me">Remove the login</div>
+          <div class="msg ai">Done. Login removed.</div>
+          <div class="msg me">Count hours, not classes</div>
+          <div class="msg ai">Updated. Labs now count 3 hours.</div>
+          <div class="msg me">Red below 75, not 70</div>
+          <div class="msg ai">Fixed.</div>
+        </div>
+      </div>
+      <div class="chat">
+        <div class="head">Laptop 2: a new chat</div>
+        <div class="body"><div class="msg hi">Hi! How can I help you today?</div></div>
+      </div>
+    </div>
+    <p class="big">A new chat does not remember the old one. It only knows what is written in the files.</p>
+    <p class="muted">Every decision from the morning lives in a chat on laptop 1. If nobody pushed, laptop 2 does not even have the code.</p>
+  </section>
+
+  <!-- 4. Nobody can say if it works -->
+  <section>
+    <h2><span class="num">4</span>Nobody can say if it works</h2>
+    <p>The tester picks up the phone and asks: "What am I supposed to check?" The card never said what "working" means.</p>
+    <div class="two">
+      <div class="card">
+        <div class="label bad">What the team says</div>
+        <div class="check bad">"The forecast should work."</div>
+        <p class="muted">Works how? With which numbers? Pass or fail? Nobody can say.</p>
+      </div>
+      <div class="card">
+        <div class="label good">A check a stranger can do</div>
+        <div class="check good"><b>Start:</b> Python Lab, 17 of 23 hours attended.<br><b>Do:</b> tap "If I skip the next 3 hours".<br><b>See:</b> 65%, in red.</div>
+      </div>
+    </div>
+    <p class="big">If you never wrote what "working" means, nobody can test it.</p>
+  </section>
+
+  <!-- 5. No way back -->
+  <section>
+    <h2><span class="num">5</span>One change breaks another</h2>
+    <p>"Make the colours nicer." The agent rewrites 40 files. The forecast breaks. Then the fixing starts.</p>
+    <div class="card">
+      <ul class="tries">
+        <li><span class="q">Make the colours nicer</span><span class="meter"><i style="width:90%"></i></span></li>
+        <li><span class="q">The forecast is broken. Fix it.</span><span class="meter"><i style="width:72%"></i></span></li>
+        <li><span class="q">Still broken. Fix it.</span><span class="meter"><i style="width:51%"></i></span></li>
+        <li><span class="q">Now the list is gone. Please fix it.</span><span class="meter"><i style="width:30%"></i></span></li>
+        <li><span class="q">Just make it like before!</span><span class="meter"><i style="width:9%"></i></span></li>
+      </ul>
+      <p class="muted">The yellow bar is your credits. "Like before" does not exist. Nobody saved it.</p>
+    </div>
+    <p class="big">Big changes with no save points: there is no way back. <a href="../git/">See the time machine.</a></p>
+  </section>
+
+  <!-- 6. Ownership -->
+  <section>
+    <h2><span class="num">6</span>The 4 o'clock question</h2>
+    <p>Demo time. A judge looks at the app.</p>
+    <div class="stage">
+      <div class="bubble">Why does your app have AI tips? Where do the tips come from?</div>
+      <div class="bubble quiet">The team looks at each other. Nobody knows. Nobody asked for it.</div>
+    </div>
+    <p class="big">If you cannot explain a feature, it is not your feature.</p>
+  </section>
+
+  <!-- 7. Bridge -->
+  <section>
+    <h2><span class="num ok">&#10003;</span>Each problem has a fix, and the fix is a file</h2>
+    <div class="card" style="overflow-x:auto">
+      <table>
+        <tr><th>Problem</th><th>What fixes it today</th></tr>
+        <tr><td>A tech stack nobody chose</td><td>AGENTS.md: 3 plain files, no build step</td></tr>
+        <tr><td>The idea follows the app</td><td>SPEC.md, in your words, with [TO DECIDE] instead of guesses</td></tr>
+        <tr><td>The chat lives on one laptop</td><td>SPEC.md, TASKS.md and the handoff note, on GitHub</td></tr>
+        <tr><td>Nobody can say if it works</td><td>Checks (Start, Do, See) and TESTER.md</td></tr>
+        <tr><td>No way back</td><td>One part at a time, one save point per part</td></tr>
+        <tr><td>Cannot explain a feature</td><td>You wrote every line of the spec</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- 8. SDD in one picture -->
+  <section>
+    <h2><span class="num ok">&#9733;</span>Spec-driven development in one picture</h2>
+    <p>First you write what the app must do. Then the agent builds it, one small part at a time. Your checks decide when it is done.</p>
+    <div class="card">
+      <ol class="steps">
+        <li>Think<small>Idea Card</small></li>
+        <li>Spec<small>SPEC.md</small></li>
+        <li>Review<small>GO</small></li>
+        <li>Plan<small>TASKS.md</small></li>
+        <li class="loop">Build one part<small>save point</small></li>
+        <li class="loop">Test on a phone<small>repeat for each part</small></li>
+        <li>Verify<small>every check</small></li>
+      </ol>
+      <div class="who">
+        <div><b>You decide WHAT</b>The Person, the features, the checks, the Not doing list.</div>
+        <div><b>The agent does HOW</b>The code, inside the rules in AGENTS.md.</div>
+        <div><b>The checks decide DONE</b>Not a feeling. A stranger can pass or fail them.</div>
+      </div>
+    </div>
+    <p class="final">Vibe coding: you follow the agent.<br><span>Spec first: the agent follows you.</span></p>
+    <div class="center">
+      <a class="btn main" href="../#steps">See today's steps</a>
+      <a class="btn" href="../git/">Git in pictures</a>
+    </div>
+  </section>
+</div>
+
+<script>
+  // ----- Theme toggle (shared with the hub) -----
+  var root = document.documentElement, themeBtn = document.getElementById('themeBtn');
+  var sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+  function isDark() { return root.classList.contains('dark') || (!root.classList.contains('light') && sysDark && sysDark.matches); }
+  function showLabel() { themeBtn.textContent = isDark() ? 'Light mode' : 'Dark mode'; }
+  themeBtn.addEventListener('click', function () {
+    var next = isDark() ? 'light' : 'dark';
+    root.classList.remove('dark', 'light'); root.classList.add(next);
+    try { localStorage.setItem('hub-theme', next); } catch (e) {}
+    showLabel();
+  });
+  if (sysDark && sysDark.addEventListener) sysDark.addEventListener('change', showLabel);
+  showLabel();
+
+  // ----- Same card, different app -----
+  var N = '<div class="notch"></div>';
+  var VERS = [
+    { screen: N + '<div class="bar" style="background:linear-gradient(135deg,#6a4bd8,#c0399b)">LeavePro AI</div>' +
+        '<div style="text-align:center;margin-top:60px"><b style="font-size:1.1rem">Welcome back!</b><br><small>Sign in to see your attendance</small></div>' +
+        '<div class="gbtn">Sign in with Google</div>',
+      items: [['extra', 'Sign in with Google', 'needs a server'], ['extra', 'Dashboard with 4 charts', ''],
+              ['extra', 'Smart AI tips', 'needs an API key'], ['extra', 'Import timetable from a PDF', ''],
+              ['ok', 'Percentage for each subject', ''], ['ok', 'Forecast', 'hidden in Settings, then Advanced'],
+              ['miss', 'Mark a class attended or skipped', 'not there'] ] },
+    { screen: N + '<div class="bar" style="background:#1e8a5a">AttendEase</div><b>November</b>' +
+        '<div class="cal">' + new Array(29).join('<i></i>').replace(/<i><\/i>/g, function (m, o) { return (o / 7) % 5 === 3 ? '<i class="x"></i>' : m; }) + '</div>' +
+        '<div class="tile">&#128293; 6 day streak!</div><div class="tile">Share with friends</div>',
+      items: [['extra', 'A calendar of every day', ''], ['extra', 'Streaks and badges', ''],
+              ['extra', 'Share with friends', 'needs a server'], ['ok', 'Mark a class attended or skipped', ''],
+              ['ok', 'Percentage for each subject', ''], ['miss', 'Forecast', 'not there at all'] ] },
+    { screen: N + '<div class="bar" style="background:#b4441a">Bunk Meter</div>' +
+        '<div class="ring" style="background:conic-gradient(#b4441a 0 68%, #eee 68% 100%)"><span>68%</span></div>' +
+        '<div style="text-align:center"><b>All subjects together</b></div><div class="tile">&#128276; Reminder every night at 8 pm</div>',
+      items: [['extra', 'One meter for all subjects together', 'you asked for each subject'],
+              ['extra', 'Reminder every night at 8 pm', 'cannot work when the app is closed'],
+              ['ok', 'Mark a class attended or skipped', ''], ['ok', 'Forecast', 'only for the whole semester, not the next class'],
+              ['miss', 'Percentage for each subject', 'not there'] ] }
+  ];
+  var v = 0, vPhone = document.getElementById('vPhone'), vList = document.getElementById('vList'),
+      vNum = document.getElementById('vNum'), vSay = document.getElementById('vSay');
+  function drawV() {
+    var d = VERS[v], extra = 0, miss = 0;
+    vPhone.innerHTML = d.screen;
+    vList.innerHTML = d.items.map(function (it) {
+      if (it[0] === 'extra') extra++; if (it[0] === 'miss') miss++;
+      return '<li class="' + it[0] + '">' + it[1] + (it[2] ? '<small>' + it[2] + '</small>' : '') + '</li>';
+    }).join('');
+    vNum.textContent = v + 1;
+    vSay.textContent = 'Same card. ' + extra + ' features nobody asked for. ' + miss + ' feature from the card is missing.';
+  }
+  document.getElementById('again').addEventListener('click', function () { v = (v + 1) % VERS.length; drawV(); });
+  drawV();
+</script>
+</body>
+</html>
