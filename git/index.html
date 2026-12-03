@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Git: your project's time machine</title>
+<script>
+  try { var t = localStorage.getItem('hub-theme'); if (t === 'dark' || t === 'light') document.documentElement.classList.add(t); } catch (e) {}
+</script>
+<style>
+  :root {
+    --bg: #f7f5f0; --card: #ffffff; --ink: #1c1b18; --muted: #5d5a52; --line: #e3dfd5;
+    --accent: #0f6b5c; --accent-ink: #ffffff; --soft: #e5f1ee; --warn: #b4441a; --warn-soft: #fbeee6;
+    --p1: #0f6b5c; --p2: #c2611f; --p3: #5b4bb7; --p4: #b8326a; --gold: #b88a12;
+    --radius: 16px;
+  }
+  :root.dark { --bg: #151513; --card: #1f1f1c; --ink: #f0eee8; --muted: #b0ada4; --line: #34332f;
+    --accent: #4fc2ac; --accent-ink: #0c1f1b; --soft: #1d302c; --warn: #f08a62; --warn-soft: #3a261d;
+    --p1: #4fc2ac; --p2: #f0a45e; --p3: #a99cf5; --p4: #f07fb0; --gold: #f2c94c; color-scheme: dark; }
+  @media (prefers-color-scheme: dark) {
+    :root:not(.light) { --bg: #151513; --card: #1f1f1c; --ink: #f0eee8; --muted: #b0ada4; --line: #34332f;
+      --accent: #4fc2ac; --accent-ink: #0c1f1b; --soft: #1d302c; --warn: #f08a62; --warn-soft: #3a261d;
+      --p1: #4fc2ac; --p2: #f0a45e; --p3: #a99cf5; --p4: #f07fb0; --gold: #f2c94c; color-scheme: dark; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif; }
+  a { color: var(--accent); }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 0 18px 70px; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; padding-top: 14px; gap: 10px; }
+  .btn { font: inherit; font-size: 0.92rem; font-weight: 600; cursor: pointer; color: var(--ink); background: var(--card);
+         border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; min-height: 40px; text-decoration: none; }
+  .btn.main { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .btn.bad { background: var(--warn); color: #fff; border-color: var(--warn); }
+  .btn:disabled { opacity: 0.4; cursor: default; }
+  header { padding: 30px 0 6px; }
+  header h1 { font-size: 2.2rem; line-height: 1.15; margin: 0 0 8px; }
+  header p { margin: 0; color: var(--muted); font-size: 1.1rem; }
+  section { margin-top: 56px; }
+  .num { display: inline-flex; width: 38px; height: 38px; border-radius: 50%; background: var(--accent); color: var(--accent-ink);
+         align-items: center; justify-content: center; font-weight: 800; margin-right: 10px; flex: none; }
+  h2 { display: flex; align-items: center; font-size: 1.55rem; margin: 0 0 12px; line-height: 1.2; }
+  .big { font-size: 1.35rem; font-weight: 800; border-left: 5px solid var(--accent); padding: 6px 0 6px 16px; margin: 18px 0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin: 14px 0; }
+  .muted { color: var(--muted); }
+  svg { display: block; width: 100%; height: auto; }
+  .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .scroll svg { min-width: 640px; }
+  .swipe { display: none; color: var(--muted); font-size: .85rem; margin: 6px 0 0; }
+  @media (max-width: 680px) { .swipe { display: block; } }
+  svg text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: var(--ink); }
+  .two { display: grid; gap: 14px; grid-template-columns: 1fr; }
+  @media (min-width: 720px) { .two { grid-template-columns: 1fr 1fr; } }
+  .label { font-weight: 800; font-size: 0.85rem; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 8px; }
+  .label.bad { color: var(--warn); } .label.good { color: var(--accent); }
+
+  /* 1. Folder chaos */
+  .files { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  .files li { display: flex; gap: 10px; align-items: center; background: var(--warn-soft); border-radius: 10px; padding: 8px 10px;
+              font-family: ui-monospace, Consolas, monospace; font-size: 0.86rem; overflow-wrap: anywhere; }
+  .files li::before { content: ""; width: 18px; height: 22px; flex: none; border-radius: 3px; background: var(--warn); opacity: .8; }
+  .files li:nth-child(2) { transform: rotate(-1deg); } .files li:nth-child(4) { transform: rotate(1.2deg); }
+
+  /* 3. Time machine */
+  .tm { display: grid; gap: 18px; grid-template-columns: 1fr; align-items: start; }
+  @media (min-width: 760px) { .tm { grid-template-columns: 260px 1fr; } }
+  .phone { width: 240px; margin: 0 auto; border: 10px solid #1c1b18; border-radius: 34px; background: #fff; color: #1c1b18;
+           min-height: 420px; padding: 18px 14px 14px; position: relative; box-shadow: 0 12px 30px rgba(0,0,0,.18); transition: transform .25s; }
+  .phone.flash { transform: scale(0.97); }
+  .phone .notch { width: 70px; height: 8px; border-radius: 6px; background: #1c1b18; margin: -8px auto 12px; }
+  .phone h4 { margin: 0 0 10px; font-size: 1.05rem; }
+  .phone .row { display: flex; justify-content: space-between; align-items: center; border: 1px solid #e3dfd5; border-radius: 10px;
+                padding: 8px 10px; margin: 6px 0; font-size: 0.92rem; }
+  .phone .plus { background: #0f6b5c; color: #fff; border-radius: 8px; padding: 2px 9px; font-weight: 700; font-size: .85rem; }
+  .phone .next { background: #fff4d6; border-radius: 10px; padding: 8px 10px; font-weight: 700; margin-top: 10px; font-size: 0.92rem; }
+  .phone .soon { text-align: center; margin-top: 120px; font-weight: 800; font-size: 1.2rem; color: #8a867c; }
+  .phone .broken { margin-top: 60px; text-align: center; color: #b4441a; font-weight: 800; }
+  .phone .broken small { display: block; font-weight: 500; color: #5d5a52; margin-top: 8px; font-family: ui-monospace, Consolas, monospace; font-size: .75rem; }
+  .phone .foot { position: absolute; bottom: 10px; left: 0; right: 0; text-align: center; font-size: .75rem; color: #8a867c; }
+  .commits { list-style: none; margin: 0; padding: 0; position: relative; }
+  .commits::before { content: ""; position: absolute; left: 15px; top: 14px; bottom: 14px; width: 4px; background: var(--line); border-radius: 2px; }
+  .commits li { position: relative; padding: 8px 10px 8px 46px; margin: 4px 0; border-radius: 12px; cursor: pointer; }
+  .commits li::before { content: ""; position: absolute; left: 6px; top: 13px; width: 22px; height: 22px; border-radius: 50%;
+                        background: var(--card); border: 4px solid var(--accent); }
+  .commits li.bad::before { border-color: var(--warn); }
+  .commits li.now { background: var(--soft); }
+  .commits li.now::before { background: var(--accent); box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 25%, transparent); }
+  .commits li.bad.now::before { background: var(--warn); }
+  .commits li.future { opacity: .45; }
+  .commits b { display: block; }
+  .commits .meta { color: var(--muted); font-size: .85rem; }
+  .tmctl { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  input[type=range] { width: 100%; accent-color: var(--accent); margin: 10px 0 4px; }
+
+  /* 5. Multiverse */
+  .mv-ctl { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  #mv .fade { transition: opacity .5s; }
+  #mv .hide { opacity: 0; }
+  #mv .dim { opacity: .25; }
+  .say { min-height: 3.2em; font-weight: 600; }
+
+  .remember { counter-reset: r; list-style: none; padding: 0; display: grid; gap: 10px; }
+  .remember li { counter-increment: r; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px 14px 60px; position: relative; }
+  .remember li::before { content: counter(r); position: absolute; left: 16px; top: 13px; width: 30px; height: 30px; border-radius: 50%;
+                         background: var(--accent); color: var(--accent-ink); font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  .remember b { font-size: 1.1rem; }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td:first-child { font-weight: 700; white-space: nowrap; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+  .pulse { animation: pulse 1.6s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.25); } }
+  .flow { stroke-dasharray: 8 8; animation: dash 1.2s linear infinite; }
+  @keyframes dash { to { stroke-dashoffset: -16; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="btn" href="../">Back to the hub</a>
+    <button class="btn" id="themeBtn" type="button">Dark mode</button>
+  </div>
+
+  <header>
+    <h1>Git: your project's time machine</h1>
+    <p>Five pictures. Remember them for the next 4 years.</p>
+  </header>
+
+  <!-- 1. The problem -->
+  <section>
+    <h2><span class="num">1</span>You already have this problem</h2>
+    <div class="two">
+      <div class="card">
+        <div class="label bad">Without Git</div>
+        <ul class="files">
+          <li>project.html</li>
+          <li>project_final.html</li>
+          <li>project_final_v2.html</li>
+          <li>project_final_final_v3.html</li>
+          <li>project_REAL_final_USE_THIS.html</li>
+        </ul>
+        <p class="muted">Which one is the newest? Who changed what? What did version 2 look like? Nobody knows.</p>
+      </div>
+      <div class="card">
+        <div class="label good">With Git</div>
+        <svg viewBox="0 0 320 210" role="img" aria-label="One file with a line of save points behind it">
+          <rect x="20" y="20" width="110" height="140" rx="10" fill="var(--soft)" stroke="var(--accent)" stroke-width="3"/>
+          <text x="75" y="95" text-anchor="middle" font-weight="800" font-size="15">project.html</text>
+          <text x="75" y="115" text-anchor="middle" font-size="12" style="fill:var(--muted)">just one file</text>
+          <line x1="150" y1="90" x2="305" y2="90" stroke="var(--accent)" stroke-width="4"/>
+          <circle cx="165" cy="90" r="9" fill="var(--accent)"/><circle cx="200" cy="90" r="9" fill="var(--accent)"/>
+          <circle cx="235" cy="90" r="9" fill="var(--accent)"/><circle cx="270" cy="90" r="9" fill="var(--accent)"/>
+          <circle cx="300" cy="90" r="11" fill="var(--gold)" class="pulse"/>
+          <text x="230" y="130" text-anchor="middle" font-size="13" font-weight="700">every version, kept in order</text>
+          <text x="300" y="70" text-anchor="middle" font-size="12" font-weight="700">now</text>
+        </svg>
+        <p class="muted">One file. Git quietly keeps every version behind it, with a note about each change.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Save points -->
+  <section>
+    <h2><span class="num">2</span>A commit is a save point with a note</h2>
+    <p>Like a save point in a video game. Before the hard level, you save. If you fall, you start again from the save, not from the beginning.</p>
+    <div class="card">
+      <div class="scroll"><svg viewBox="0 0 760 170" role="img" aria-label="A line of save points, each with a short note">
+        <line x1="40" y1="70" x2="730" y2="70" stroke="var(--line)" stroke-width="6" stroke-linecap="round"/>
+        <g font-size="14">
+          <circle cx="70" cy="70" r="16" fill="var(--accent)"/><text x="70" y="75" text-anchor="middle" font-weight="800" style="fill:var(--accent-ink)">1</text>
+          <text x="70" y="115" text-anchor="middle" font-weight="700">Start</text><text x="70" y="134" text-anchor="middle" style="fill:var(--muted)" font-size="12">9:45</text>
+          <circle cx="230" cy="70" r="16" fill="var(--accent)"/><text x="230" y="75" text-anchor="middle" font-weight="800" style="fill:var(--accent-ink)">2</text>
+          <text x="230" y="115" text-anchor="middle" font-weight="700">SPEC ready for review</text><text x="230" y="134" text-anchor="middle" style="fill:var(--muted)" font-size="12">11:45</text>
+          <circle cx="410" cy="70" r="16" fill="var(--accent)"/><text x="410" y="75" text-anchor="middle" font-weight="800" style="fill:var(--accent-ink)">3</text>
+          <text x="410" y="115" text-anchor="middle" font-weight="700">Part 1: main view</text><text x="410" y="134" text-anchor="middle" style="fill:var(--muted)" font-size="12">13:35</text>
+          <circle cx="580" cy="70" r="16" fill="var(--accent)"/><text x="580" y="75" text-anchor="middle" font-weight="800" style="fill:var(--accent-ink)">4</text>
+          <text x="580" y="115" text-anchor="middle" font-weight="700">Part 2: add a chai</text><text x="580" y="134" text-anchor="middle" style="fill:var(--muted)" font-size="12">13:48</text>
+          <circle cx="710" cy="70" r="20" fill="var(--gold)" class="pulse"/>
+          <text x="710" y="30" text-anchor="middle" font-weight="800">you are here</text>
+        </g>
+      </svg></div><p class="swipe">Swipe sideways to see the whole picture.</p>
+    </div>
+    <p class="big">Commit = save point + a short note about what changed.</p>
+    <p class="muted">Good notes: "Part 2: add a chai", "Fix #4: total shows 0". Bad notes: "update", "asdf", "final".</p>
+  </section>
+
+  <!-- 3. Time machine -->
+  <section>
+    <h2><span class="num">3</span>The time machine</h2>
+    <p>Every save point is a door back in time. Tap a save point, or drag the slider. Watch the app change.</p>
+    <div class="card">
+      <div class="tm">
+        <div>
+          <div class="phone" id="phone"><div class="notch"></div><div id="screen"></div><div class="foot" id="pfoot"></div></div>
+        </div>
+        <div>
+          <input type="range" id="slider" min="0" max="4" value="4" aria-label="Move through the save points">
+          <ol class="commits" id="commits"></ol>
+          <div class="tmctl">
+            <button class="btn main" id="rescue" type="button">Go back to the last working save point</button>
+            <button class="btn" id="tmReset" type="button">Start the story again</button>
+          </div>
+          <p class="say" id="tmSay"></p>
+        </div>
+      </div>
+    </div>
+    <p class="big">Nothing is ever lost. Even the broken version stays in the history.</p>
+    <p class="muted">Going back does not delete anything. It adds a new save point that copies the old, working one. On GitHub: open your repo, tap Commits, tap any save point, then Browse files.</p>
+  </section>
+
+  <!-- 4. The store -->
+  <section>
+    <h2><span class="num">4</span>GitHub: the store that keeps every project, forever</h2>
+    <div class="card">
+      <div class="scroll"><svg viewBox="0 0 760 300" role="img" aria-label="Laptop 1 pushes to GitHub. Laptop 2 and a phone pull from GitHub. GitHub sends the live site.">
+        <!-- vault -->
+        <rect x="290" y="30" width="180" height="150" rx="18" fill="var(--soft)" stroke="var(--accent)" stroke-width="4"/>
+        <circle cx="380" cy="95" r="34" fill="none" stroke="var(--accent)" stroke-width="5"/>
+        <circle cx="380" cy="95" r="8" fill="var(--accent)"/>
+        <line x1="380" y1="95" x2="404" y2="80" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/>
+        <text x="380" y="158" text-anchor="middle" font-weight="800" font-size="17">GitHub</text>
+        <text x="380" y="205" text-anchor="middle" font-size="13" style="fill:var(--muted)">every save point of every project, online</text>
+        <!-- laptop 1 -->
+        <rect x="30" y="70" width="150" height="90" rx="8" fill="var(--card)" stroke="var(--p1)" stroke-width="4"/>
+        <rect x="15" y="160" width="180" height="10" rx="4" fill="var(--p1)"/>
+        <text x="105" y="120" text-anchor="middle" font-weight="800" font-size="15">Laptop 1</text>
+        <!-- laptop 2 -->
+        <rect x="580" y="70" width="150" height="90" rx="8" fill="var(--card)" stroke="var(--p3)" stroke-width="4"/>
+        <rect x="565" y="160" width="180" height="10" rx="4" fill="var(--p3)"/>
+        <text x="655" y="120" text-anchor="middle" font-weight="800" font-size="15">Laptop 2</text>
+        <!-- arrows -->
+        <path d="M185 100 L280 100" stroke="var(--p1)" stroke-width="5" class="flow" fill="none"/>
+        <polygon points="282,92 296,100 282,108" fill="var(--p1)"/>
+        <text x="232" y="88" text-anchor="middle" font-weight="800" font-size="15" style="fill:var(--p1)">push</text>
+        <path d="M478 100 L568 100" stroke="var(--p3)" stroke-width="5" class="flow" fill="none"/>
+        <polygon points="570,92 584,100 570,108" fill="var(--p3)"/>
+        <text x="525" y="88" text-anchor="middle" font-weight="800" font-size="15" style="fill:var(--p3)">pull</text>
+        <!-- live site and phone -->
+        <path d="M380 215 L380 250" stroke="var(--gold)" stroke-width="5" class="flow" fill="none"/>
+        <rect x="300" y="252" width="160" height="40" rx="20" fill="var(--gold)"/>
+        <text x="380" y="277" text-anchor="middle" font-weight="800" font-size="14" style="fill:#1c1b18">live site, 1 minute later</text>
+      </svg></div><p class="swipe">Swipe sideways to see the whole picture.</p>
+    </div>
+    <div class="two">
+      <div class="card"><b>Push</b> = send your save points from your laptop to GitHub. Today, a push also updates your live site.</div>
+      <div class="card"><b>Pull</b> = get the newest save points from GitHub. Laptop 2 pulls at the handoff.</div>
+    </div>
+    <p class="big">Your laptop can break. Your project is safe on GitHub.</p>
+    <p class="muted">Every project you make in college can live here: code, reports, slides, research. In 4 years your GitHub profile shows everything you built.</p>
+  </section>
+
+  <!-- 5. One timeline -->
+  <section>
+    <h2><span class="num">5</span>One team, one timeline</h2>
+    <p>Four people, two laptops, one history. Every save point has a name on it. You can see who did what, and when.</p>
+    <div class="card">
+      <div class="scroll"><svg viewBox="0 0 760 200" role="img" aria-label="One line of save points made by four teammates, with the handoff in the middle">
+        <line x1="30" y1="90" x2="740" y2="90" stroke="var(--line)" stroke-width="6" stroke-linecap="round"/>
+        <rect x="372" y="30" width="16" height="120" rx="4" fill="var(--gold)" opacity=".35"/>
+        <text x="380" y="22" text-anchor="middle" font-weight="800" font-size="13">handoff</text>
+        <g font-size="12" font-weight="700" text-anchor="middle">
+          <circle cx="70" cy="90" r="15" fill="var(--p1)"/><text x="70" y="130">Arun</text>
+          <circle cx="160" cy="90" r="15" fill="var(--p2)"/><text x="160" y="130">Priya</text>
+          <circle cx="250" cy="90" r="15" fill="var(--p1)"/><text x="250" y="130">Arun</text>
+          <circle cx="330" cy="90" r="15" fill="var(--p1)"/><text x="330" y="130">Arun</text>
+          <circle cx="430" cy="90" r="15" fill="var(--p3)"/><text x="430" y="130">Kavin</text>
+          <circle cx="520" cy="90" r="15" fill="var(--p4)"/><text x="520" y="130">Divya</text>
+          <circle cx="610" cy="90" r="15" fill="var(--p3)"/><text x="610" y="130">Kavin</text>
+          <circle cx="700" cy="90" r="18" fill="var(--gold)" class="pulse"/><text x="700" y="130">now</text>
+        </g>
+        <text x="180" y="175" text-anchor="middle" font-size="13" style="fill:var(--muted)">laptop 1</text>
+        <text x="570" y="175" text-anchor="middle" font-size="13" style="fill:var(--muted)">laptop 2</text>
+      </svg></div><p class="swipe">Swipe sideways to see the whole picture.</p>
+    </div>
+    <p class="big">Your team shares one timeline, forever.</p>
+    <p class="muted">At the handoff, the new laptop pulls this timeline and carries on. The code travels in Git. The idea travels in SPEC.md.</p>
+  </section>
+
+  <!-- 6. Multiverse -->
+  <section>
+    <h2><span class="num">6</span>The multiverse: branches</h2>
+    <p>Want to try a risky idea without breaking the working app? Split off a new universe. Try it there. If it works, bring it back. If it fails, walk away. The main universe is safe the whole time.</p>
+    <div class="card">
+      <div class="scroll"><svg viewBox="0 0 760 260" id="mv" role="img" aria-label="A main timeline with a branch that splits off and later merges back or is abandoned">
+        <text x="20" y="64" font-weight="800" font-size="14" style="fill:var(--accent)">main</text>
+        <line x1="70" y1="60" x2="740" y2="60" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"/>
+        <g id="mainDots">
+          <circle cx="110" cy="60" r="13" fill="var(--accent)"/>
+          <circle cx="220" cy="60" r="13" fill="var(--accent)"/>
+        </g>
+        <circle id="mainLater" class="fade hide" cx="460" cy="60" r="13" fill="var(--accent)"/>
+        <!-- branch -->
+        <g id="branch" class="fade hide">
+          <path d="M220 60 C 270 60, 270 180, 320 180 L 560 180" stroke="var(--p3)" stroke-width="6" fill="none" stroke-linecap="round"/>
+          <text x="330" y="222" font-weight="800" font-size="14" style="fill:var(--p3)">try-dark-look</text>
+          <text x="330" y="242" font-size="12" style="fill:var(--muted)">a parallel universe</text>
+        </g>
+        <g id="bDots" class="fade hide">
+          <circle cx="370" cy="180" r="13" fill="var(--p3)"/>
+          <circle cx="470" cy="180" r="13" fill="var(--p3)"/>
+          <circle cx="560" cy="180" r="13" fill="var(--p3)"/>
+        </g>
+        <g id="merge" class="fade hide">
+          <path d="M560 180 C 610 180, 610 60, 660 60" stroke="var(--p3)" stroke-width="6" fill="none" stroke-linecap="round"/>
+          <circle cx="660" cy="60" r="17" fill="var(--gold)"/>
+          <text x="660" y="30" text-anchor="middle" font-weight="800" font-size="13">merged: it worked</text>
+        </g>
+        <g id="drop" class="fade hide">
+          <line x1="585" y1="155" x2="625" y2="205" stroke="var(--warn)" stroke-width="7" stroke-linecap="round"/>
+          <line x1="625" y1="155" x2="585" y2="205" stroke="var(--warn)" stroke-width="7" stroke-linecap="round"/>
+          <text x="660" y="230" text-anchor="middle" font-weight="800" font-size="13" style="fill:var(--warn)">abandoned</text>
+          <circle cx="660" cy="60" r="13" fill="var(--accent)"/>
+          <text x="660" y="30" text-anchor="middle" font-weight="800" font-size="13">main never broke</text>
+        </g>
+      </svg></div><p class="swipe">Swipe sideways to see the whole picture.</p>
+      <div class="mv-ctl">
+        <button class="btn main" id="mvSplit" type="button">1. Split a new universe</button>
+        <button class="btn" id="mvTry" type="button" disabled>2. Try the risky idea</button>
+        <button class="btn main" id="mvMerge" type="button" disabled>3a. It worked: merge it back</button>
+        <button class="btn bad" id="mvDrop" type="button" disabled>3b. It failed: walk away</button>
+        <button class="btn" id="mvReset" type="button">Again</button>
+      </div>
+      <p class="say" id="mvSay">Start with one universe: main. That is your working app.</p>
+    </div>
+    <p class="big">A branch is a parallel universe for your project.</p>
+    <p class="muted">Today your team stays in one universe: main. That keeps things simple. Professional teams make branches every day. You will too, soon.</p>
+  </section>
+
+  <!-- Remember -->
+  <section>
+    <h2><span class="num">&#10003;</span>Remember these five</h2>
+    <ol class="remember">
+      <li><b>Commit</b> is a save point with a short note.</li>
+      <li><b>Every save point is a door back in time.</b> Nothing is ever lost.</li>
+      <li><b>Push</b> sends your save points to GitHub. <b>Pull</b> gets the newest ones.</li>
+      <li><b>Your team shares one timeline, forever.</b> Every save point has a name on it.</li>
+      <li><b>A branch is a parallel universe.</b> Try risky ideas there. Main stays safe.</li>
+    </ol>
+    <div class="card">
+      <b>Where you use this today</b>
+      <table>
+        <tr><td>11:45</td><td>Your first big commit: "SPEC ready for review".</td></tr>
+        <tr><td>11:50</td><td>The time machine on the projector, using a real team's repo.</td></tr>
+        <tr><td>After each part</td><td>Commit and push. One minute later, the live site changes.</td></tr>
+        <tr><td>13:50</td><td>Handoff: laptop 2 pulls the timeline and carries on.</td></tr>
+        <tr><td>Two strikes</td><td>The agent offers to go back to the last working save point.</td></tr>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script>
+  // ----- Theme toggle (shared with the hub) -----
+  var root = document.documentElement, themeBtn = document.getElementById('themeBtn');
+  var sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+  function isDark() { return root.classList.contains('dark') || (!root.classList.contains('light') && sysDark && sysDark.matches); }
+  function showLabel() { themeBtn.textContent = isDark() ? 'Light mode' : 'Dark mode'; }
+  themeBtn.addEventListener('click', function () {
+    var next = isDark() ? 'light' : 'dark';
+    root.classList.remove('dark', 'light'); root.classList.add(next);
+    try { localStorage.setItem('hub-theme', next); } catch (e) {}
+    showLabel();
+  });
+  if (sysDark && sysDark.addEventListener) sysDark.addEventListener('change', showLabel);
+  showLabel();
+
+  // ----- Time machine -----
+  var people = [['Arun', 3], ['Priya', 2], ['Kavin', 1]];
+  function list(plus, counts) {
+    return counts.map(function (p) {
+      return '<div class="row"><span>' + p[0] + '</span><span>' + p[1] + ' chai' + (plus ? ' <span class="plus">+1</span>' : '') + '</span></div>';
+    }).join('');
+  }
+  var BASE = [
+    { note: 'Start: Coming soon page', who: 'Arun', time: '9:45', part: 'Not started',
+      screen: function () { return '<div class="soon">Coming soon:<br>chai tracker</div>'; },
+      say: 'Save point 1. The empty starter. Even this is kept forever.' },
+    { note: 'Part 1: show friends with sample data', who: 'Arun', time: '13:35', part: 'Part 1',
+      screen: function () { return '<h4>Who bought chai?</h4>' + list(false, people); },
+      say: 'Part 1. The app shows the friends and their numbers.' },
+    { note: 'Part 2: tap +1 to add a chai', who: 'Priya', time: '13:48', part: 'Part 2',
+      screen: function () { return '<h4>Who bought chai?</h4>' + list(true, [['Arun', 3], ['Priya', 3], ['Kavin', 1]]); },
+      say: 'Part 2. Priya tapped +1. Now the app can change the numbers.' },
+    { note: 'Part 3: show who buys next', who: 'Kavin', time: '14:05', part: 'Part 3',
+      screen: function () { return '<h4>Who bought chai?</h4>' + list(true, [['Arun', 3], ['Priya', 3], ['Kavin', 1]]) + '<div class="next">Next: Kavin buys</div>'; },
+      say: 'Part 3. The app works. This is a good save point to remember.' },
+    { note: 'Part 4: new look', who: 'Divya', time: '14:20', part: 'Part 4', bad: true,
+      screen: function () { return '<div class="broken">The list is gone!<small>TypeError: people is undefined</small></div>'; },
+      say: 'Part 4 broke the app. Panic? No. You have a time machine.' }
+  ];
+  var RESCUE = { note: 'Go back to Part 3 (Part 4 broke the list)', who: 'Divya', time: '14:24', part: 'Part 3',
+    screen: BASE[3].screen, say: 'A new save point copies Part 3. The app works again. Part 4 is still in the history, so you can learn from it.' };
+  var commits, now;
+  var slider = document.getElementById('slider'), ol = document.getElementById('commits'),
+      screen = document.getElementById('screen'), pfoot = document.getElementById('pfoot'),
+      phone = document.getElementById('phone'), say = document.getElementById('tmSay'), rescue = document.getElementById('rescue');
+  function draw() {
+    var c = commits[now];
+    screen.innerHTML = c.screen();
+    pfoot.textContent = c.part;
+    say.textContent = c.say;
+    phone.classList.add('flash'); setTimeout(function () { phone.classList.remove('flash'); }, 180);
+    ol.innerHTML = '';
+    commits.forEach(function (k, i) {
+      var li = document.createElement('li');
+      li.className = (k.bad ? 'bad ' : '') + (i === now ? 'now' : (i > now ? 'future' : ''));
+      li.innerHTML = '<b>' + k.note + '</b><span class="meta">' + k.who + ', ' + k.time + '</span>';
+      li.addEventListener('click', function () { now = i; slider.value = i; draw(); });
+      ol.appendChild(li);
+    });
+    slider.max = commits.length - 1; slider.value = now;
+    rescue.disabled = commits.length > BASE.length;
+  }
+  function tmStart() { commits = BASE.slice(); now = commits.length - 1; draw(); }
+  slider.addEventListener('input', function () { now = +slider.value; draw(); });
+  rescue.addEventListener('click', function () { commits.push(RESCUE); now = commits.length - 1; draw(); });
+  document.getElementById('tmReset').addEventListener('click', tmStart);
+  tmStart();
+
+  // ----- Multiverse -----
+  var $ = function (id) { return document.getElementById(id); };
+  var mvSay = $('mvSay');
+  function show(id, on) { $(id).classList.toggle('hide', !on); }
+  function mvReset() {
+    ['branch', 'bDots', 'merge', 'drop', 'mainLater'].forEach(function (id) { show(id, false); });
+    $('branch').classList.remove('dim'); $('bDots').classList.remove('dim');
+    $('mvSplit').disabled = false; $('mvTry').disabled = true; $('mvMerge').disabled = true; $('mvDrop').disabled = true;
+    mvSay.textContent = 'Start with one universe: main. That is your working app.';
+  }
+  $('mvSplit').addEventListener('click', function () {
+    show('branch', true); $('mvSplit').disabled = true; $('mvTry').disabled = false;
+    mvSay.textContent = 'A new universe splits off. It starts as an exact copy of main.';
+  });
+  $('mvTry').addEventListener('click', function () {
+    show('bDots', true); show('mainLater', true); $('mvTry').disabled = true; $('mvMerge').disabled = false; $('mvDrop').disabled = false;
+    mvSay.textContent = 'You make save points in the new universe. Main keeps working. Friends still use the app.';
+  });
+  $('mvMerge').addEventListener('click', function () {
+    show('merge', true); $('mvMerge').disabled = true; $('mvDrop').disabled = true;
+    mvSay.textContent = 'It worked. The two universes join. Main now has the new idea.';
+  });
+  $('mvDrop').addEventListener('click', function () {
+    show('drop', true); $('branch').classList.add('dim'); $('bDots').classList.add('dim'); $('mvMerge').disabled = true; $('mvDrop').disabled = true;
+    mvSay.textContent = 'It failed. Walk away from that universe. Main never broke, so nobody noticed.';
+  });
+  $('mvReset').addEventListener('click', mvReset);
+  mvReset();
+</script>
+</body>
+</html>
