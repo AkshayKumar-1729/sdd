@@ -5,16 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Build Day: spec first</title>
 <meta name="description" content="CIT AI and DS, Day 2. Build your first app, spec first.">
+<script>
+  // Apply the saved theme before the page draws, so it does not flash.
+  try { var t = localStorage.getItem('hub-theme'); if (t === 'dark' || t === 'light') document.documentElement.classList.add(t); } catch (e) {}
+</script>
 <style>
   :root {
     --bg: #f7f5f0; --card: #ffffff; --ink: #1c1b18; --muted: #5d5a52; --line: #e3dfd5;
     --accent: #0f6b5c; --accent-ink: #ffffff; --soft: #e5f1ee; --warn: #9a3b12; --warn-soft: #fbeee6;
     --radius: 14px;
   }
+  :root.dark { --bg: #151513; --card: #1f1f1c; --ink: #f0eee8; --muted: #b0ada4; --line: #34332f;
+               --accent: #4fc2ac; --accent-ink: #0c1f1b; --soft: #1d302c; --warn: #f0a07a; --warn-soft: #3a261d; color-scheme: dark; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #151513; --card: #1f1f1c; --ink: #f0eee8; --muted: #b0ada4; --line: #34332f;
-            --accent: #4fc2ac; --accent-ink: #0c1f1b; --soft: #1d302c; --warn: #f0a07a; --warn-soft: #3a261d; }
+    :root:not(.light) { --bg: #151513; --card: #1f1f1c; --ink: #f0eee8; --muted: #b0ada4; --line: #34332f;
+            --accent: #4fc2ac; --accent-ink: #0c1f1b; --soft: #1d302c; --warn: #f0a07a; --warn-soft: #3a261d; color-scheme: dark; }
   }
+  .topbar { display: flex; justify-content: flex-end; padding-top: 14px; }
+  .theme-btn { font: inherit; font-size: 0.92rem; font-weight: 600; cursor: pointer; color: var(--ink); background: var(--card);
+               border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; min-height: 40px; }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body { margin: 0; background: var(--bg); color: var(--ink);
@@ -98,6 +107,7 @@
 <body>
 <div class="wrap wide">
 
+<div class="topbar"><button class="theme-btn" id="themeBtn" type="button">Dark mode</button></div>
 <header>
   <h1>Build your first app, spec first</h1>
   <p>AI Foundations workshop, Day 2. CIT, AI and Data Science. With Akshay Kumar K.</p>
@@ -546,6 +556,20 @@ STEP 8. Finish. Tell us:
   var GOOGLE_DOC_URL = "";       // paste the Google Doc link here
   var GALLERY_LIVE = false;      // set to true when the gallery is ready
   // ======================================
+
+  // Dark mode toggle. Follows the phone's setting until someone taps it.
+  var root = document.documentElement, themeBtn = document.getElementById('themeBtn');
+  var sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+  function isDark() { return root.classList.contains('dark') || (!root.classList.contains('light') && sysDark && sysDark.matches); }
+  function showLabel() { themeBtn.textContent = isDark() ? 'Light mode' : 'Dark mode'; }
+  themeBtn.addEventListener('click', function () {
+    var next = isDark() ? 'light' : 'dark';
+    root.classList.remove('dark', 'light'); root.classList.add(next);
+    try { localStorage.setItem('hub-theme', next); } catch (e) {}
+    showLabel();
+  });
+  if (sysDark && sysDark.addEventListener) sysDark.addEventListener('change', showLabel);
+  showLabel();
 
   var doc = document.getElementById('docLink');
   if (GOOGLE_DOC_URL) { doc.href = GOOGLE_DOC_URL; } else { doc.classList.add('hidden'); }
