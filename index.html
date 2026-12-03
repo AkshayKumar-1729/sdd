@@ -128,12 +128,10 @@
   <ol class="flow">
     <li><span class="n">1</span><span class="t">Think</span><span class="d">On phones. Write your Idea Card with the four P's.</span></li>
     <li><span class="n side">Set<br>up</span><span class="t">Set up</span><span class="d">On laptops, at the same time as Think. Your live site says "Coming soon".</span></li>
-    <li><span class="n">2</span><span class="t">Spec <span class="type">/2-spec</span></span><span class="d">The agent asks. You answer. Your answers become SPEC.md.</span></li>
-    <li><span class="n side">Re&shy;view</span><span class="t">Review</span><span class="d">Akshay reviews your spec at lunch. GO or FIX FIRST.</span></li>
+    <li><span class="n">2</span><span class="t">Spec <span class="type">/2-spec</span></span><span class="d">The agent asks. You answer. Your answers become SPEC.md. The agent checks it with you.</span></li>
     <li><span class="n">3</span><span class="t">Plan <span class="type">/3-plan</span></span><span class="d">The spec is split into small parts in TASKS.md.</span></li>
-    <li><span class="n">4</span><span class="t">Build <span class="type">/4-build</span></span><span class="d">One part at a time. The tester tests each part on a phone. Handoff in the middle.</span></li>
-    <li><span class="n">5</span><span class="t">Verify <span class="type">/5-verify</span></span><span class="d">The agent runs every check on your live site.</span></li>
-    <li><span class="n">6</span><span class="t">Show</span><span class="d">Gallery on phones. Three team demos.</span></li>
+    <li><span class="n">4</span><span class="t">Build <span class="type">/4-build</span></span><span class="d">One part at a time. The agent checks each part on the live site. Then you check it on the laptop. Handoff in the middle.</span></li>
+    <li><span class="n">5</span><span class="t">Show</span><span class="d">Gallery on phones. Three team demos.</span></li>
   </ol>
   <p class="quote">Your spec is the real app. The code is just today's copy of it.</p>
   <div class="note"><b>Why write a spec at all?</b> See what happened when a team pasted their card and let the agent build. <a href="why-spec/">Open "Why spec first"</a>.</div>
@@ -245,7 +243,7 @@ Power (most important first): 1. 2. 3.</pre>
     <li>Pick a professional username, like <code>priya-r</code>. This is your developer name for the next 4 years.</li>
     <li><b>Verify your email now.</b> Open your email. Tap the link from GitHub. Without it, you cannot make a repo or a live site.</li>
     <li>Install the <a href="https://github.com/mobile" target="_blank" rel="noopener">GitHub app</a> and sign in. Or stay signed in on github.com in your phone's browser.</li>
-    <li>Allow notifications from the GitHub app. Akshay's review and your teammates' invites arrive there.</li>
+    <li>Allow notifications from the GitHub app. Your teammates' invites arrive there.</li>
   </ol>
 
   <h3>B. Laptop owners (2 per team)</h3>
@@ -423,8 +421,31 @@ STEP 8. Finish. Tell us:
 </section>
 
 <section id="type" class="steps">
-  <h2>Steps 2 to 5: what to type</h2>
+  <h2>Steps 2 to 4: what to type</h2>
   <p class="lead">Type these in the Antigravity chat. Start a new chat for each step. The agent reads your files, so it does not need the old chat.</p>
+
+  <div class="prompt">
+    <div class="head"><b>Waiting for a review? Get the new steps</b><button class="copy" data-copy="p-update">Copy prompt</button></div>
+    <p>There is no spec review now. Your agent checks the spec with you. Paste this into the chat where you are waiting.</p>
+    <details><summary>Show the prompt</summary>
+<pre class="ptext" id="p-update">Akshay changed today's steps. There is no spec review now, and no /5-verify. Please update our project:
+
+1. Get the newest save points: git pull --no-rebase --no-edit
+2. Download these files and replace ours. Each address is https://raw.githubusercontent.com/AkshayKumar-1729/spec-first-starter/main/ and then the file name.
+   - AGENTS.md
+   - RUBRIC.md
+   - .agents/skills/2-spec/SKILL.md
+   - .agents/skills/3-plan/SKILL.md
+   - .agents/skills/4-build/SKILL.md
+   On Windows, use: curl.exe -sL -o FILE ADDRESS
+3. Delete TESTER.md and the folder .agents/skills/5-verify, if they are there.
+4. Read the new AGENTS.md and RUBRIC.md.
+5. Do the self-check from RUBRIC.md on our SPEC.md. Show the 4 answers. Help us fix any "no".
+6. Save and send: git add -A; git commit -m "Update steps"; git push
+7. Then tell us: "Start a new chat and type /3-plan."</pre>
+    </details>
+  </div>
+
 
   <div class="card"><h3>Step 2: Spec <span class="type">/2-spec</span></h3>
     <ol>
@@ -432,14 +453,8 @@ STEP 8. Finish. Tell us:
       <li>All 4 of you answer the questions together. The tester leads the edge cases.</li>
       <li>The agent writes SPEC.md from your answers only.</li>
       <li>Each person finds one thing the agent got wrong. Fix it by typing in SPEC.md yourself.</li>
-      <li>The agent sends it with the note "SPEC ready for review".</li>
-    </ol></div>
-
-  <div class="card"><h3>Review (at lunch)</h3>
-    <ol>
-      <li>Akshay reviews every spec. The review arrives as a GitHub issue on your repo. Your phones get a notification.</li>
-      <li><b>Spec review: GO</b> means go to step 3.</li>
-      <li><b>Spec review: FIX FIRST</b> means type <span class="type">/2-spec</span> and say "read my review and help me fix it".</li>
+      <li>The agent checks the spec with you (RUBRIC.md). Fix every "no".</li>
+      <li>The agent sends it with the note "SPEC done". Then go to step 3.</li>
     </ol></div>
 
   <div class="card"><h3>Step 3: Plan <span class="type">/3-plan</span></h3>
@@ -451,9 +466,11 @@ STEP 8. Finish. Tell us:
   <div class="card"><h3>Step 4: Build <span class="type">/4-build</span></h3>
     <ol>
       <li>Type <span class="type">/4-build</span>. The agent builds one part.</li>
-      <li>The tester opens TESTER.md in the GitHub app and does the checks on the phone.</li>
-      <li>Found a bug? File it as an issue: "I did... I saw... I expected..."</li>
+      <li>The agent pushes the part and checks it on the live site. It tells you in the chat what passed.</li>
+      <li>The tester opens the link from the chat on the laptop and does the checks.</li>
+      <li>Found a bug? Tell the agent in the chat: "I did... I saw... I expected..."</li>
       <li>Say "next part" to go on.</li>
+      <li>After the last part, the agent gives you your live app link.</li>
     </ol></div>
 
   <div class="card"><h3>Handoff <span class="type">/handoff</span> (13:50, everyone at once)</h3>
@@ -462,13 +479,6 @@ STEP 8. Finish. Tell us:
       <li>Laptop 2: start a new chat. Type <span class="type">/handoff</span>. The new agent reads your files and carries on.</li>
       <li>Change roles. A new driver types.</li>
       <li>Out of credits? Do a handoff early.</li>
-    </ol></div>
-
-  <div class="card"><h3>Step 5: Verify <span class="type">/5-verify</span></h3>
-    <ol>
-      <li>Type <span class="type">/5-verify</span>. The agent opens your live site at phone size and runs every check.</li>
-      <li>It writes VERIFY.md with pass or fail.</li>
-      <li>Then it uses the app as your Person and lists the top 3 problems. Your team decides what to fix.</li>
     </ol></div>
 
   <div class="card"><h3>Finish line</h3>
@@ -484,7 +494,7 @@ STEP 8. Finish. Tell us:
   <div class="roles">
     <div class="card"><b>Driver</b><br>Types to the agent. Reads every command before approving it.</div>
     <div class="card"><b>Voice of the user</b><br>Answers as the Person from the Idea Card. Owns SPEC.md. Watches that the app still matches it.</div>
-    <div class="card"><b>Tester</b><br>Tests each new part on the phone with TESTER.md. Reports bugs. Writes down where the agent went wrong.</div>
+    <div class="card"><b>Tester</b><br>Opens each new part from the link in the chat. Does the checks. Tells the agent about bugs. Writes down where the agent went wrong.</div>
     <div class="card"><b>Git captain</b><br>Owns the repo, the teammates' invites, the second laptop and the handoff.</div>
   </div>
 </section>
@@ -535,7 +545,6 @@ STEP 8. Finish. Tell us:
     <tr><td>Pull</td><td>Get the newest save points from GitHub to your laptop.</td></tr>
     <tr><td>Live site</td><td>Your app on the internet. Anyone with the link can open it.</td></tr>
     <tr><td>Collaborator</td><td>A teammate who can save changes to your repo.</td></tr>
-    <tr><td>Review</td><td>Akshay's feedback on your spec. It says GO (start building) or FIX FIRST (change something first).</td></tr>
     <tr><td>Handoff</td><td>Moving the work from one laptop to the other.</td></tr>
   </table>
 </section>
@@ -543,7 +552,7 @@ STEP 8. Finish. Tell us:
 <section id="takehome">
   <h2>Take-home</h2>
   <ol>
-    <li><b>Build version 2.</b> Take one item from your Later list. Spec first, then a part, then verify.</li>
+    <li><b>Build version 2.</b> Take one item from your Later list. Spec first, then a part, then check it.</li>
     <li>Use the four P's and a spec for your next assignment.</li>
     <li>Pin your repo to your GitHub profile.</li>
     <li>Explore next: <a href="https://github.com/addyosmani/agent-skills" target="_blank" rel="noopener">Addy Osmani's agent-skills</a> and <a href="https://github.com/github/spec-kit" target="_blank" rel="noopener">GitHub spec-kit</a>.</li>
